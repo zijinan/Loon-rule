@@ -1,0 +1,30 @@
+#!name = YouTube 去广告 (devchristian1337 · Quantumult X)
+#!desc = Loon 原版核心去广告规则移植；首页、搜索、Shorts、播放器及广告协商。默认关闭日志、后台播放、字幕翻译等可选功能，不拦截正常媒体正文。
+#!author = devchristian1337
+#!homepage = https://github.com/devchristian1337/loon-plugins/blob/main/README.md
+#!icon = https://raw.githubusercontent.com/devchristian1337/loon-plugins/a9d979200ba633cadc79d193aef6f37d67cece96/App-Icons/youtube.png
+#!update = 2026-12-06
+# Upstream Loon plugin (2026-11-07), pinned to a9d979200ba633cadc79d193aef6f37d67cece96
+# https://github.com/devchristian1337/loon-plugins/blob/a9d979200ba633cadc79d193aef6f37d67cece96/Plugins/YouTube.lpx
+# Require Quantumult X rewrite and trusted MITM certificate.
+# QUIC fallback: the existing QuanX_Optimized.conf already has udp_drop_list=STUN, QUIC.
+# Loon reject_video(200) has no verified native QX equivalent. Keep initplayback unblocked rather than return an empty 200/204.
+# Only enable this OR another YouTube adblocking rewrite, not both.
+
+# Request negotiation and ad config
+^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.)?youtube\.com)\/youtubei\/v1\/log_event(?:\?[^#]*)?$ url script-request-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/a9d979200ba633cadc79d193aef6f37d67cece96/Scripts/YouTube/request.min.js#log_enabled=false&playback_region=original
+^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(?:player|get_watch)(?:\?[^#]*)?$|^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/player\/ad_break(?:\?[^#]*)?$ url script-request-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/a9d979200ba633cadc79d193aef6f37d67cece96/Scripts/YouTube/request.min.js#log_enabled=false&playback_region=original
+
+# Response cleanup (binary body supported by upstream Quantumult X runtime adapter)
+^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.)?youtube\.com)\/youtubei\/v1\/(?:config|log_event)(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/a9d979200ba633cadc79d193aef6f37d67cece96/Scripts/YouTube/response.min.js#log_enabled=false
+^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.)?youtube\.com)\/youtubei\/v1\/guide(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/a9d979200ba633cadc79d193aef6f37d67cece96/Scripts/YouTube/response.min.js#log_enabled=false&hide_shorts_tab=false&hide_create_button=false
+^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(browse|next|search)(\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/a9d979200ba633cadc79d193aef6f37d67cece96/Scripts/YouTube/response.min.js#log_enabled=false&hide_home_shorts=false&hide_shorts_everywhere=false
+^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(player|get_watch)(\?[^#]*)?$|^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/reel\/reel_watch_sequence(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/a9d979200ba633cadc79d193aef6f37d67cece96/Scripts/YouTube/response.min.js#log_enabled=false&background_playback=false&quality_research=false
+
+# Optional subtitles: disabled by default, do not enable with an overlapping subtitle rewrite.
+# ^https:\/\/(?:www\.|m\.)?youtube\.com\/api\/timedtext\?[^#]+$ url script-request-header https://raw.githubusercontent.com/devchristian1337/loon-plugins/a9d979200ba633cadc79d193aef6f37d67cece96/Scripts/YouTube/request.min.js#translation_enabled=true&translation_target=zh-CN
+
+# Media response headers only; no videoplayback body scripts or blocking.
+^https://(?:[\w-]+\.)*googlevideo\.com(?::443)?/ url script-response-header https://raw.githubusercontent.com/zijinan/Loon-rule/477a8c5706a92f62226122757d68866b5a937fef/QuantumultX/rewrite/YouTube-devchristian-headers.js
+
+hostname = youtubei.googleapis.com, youtubei-att.googleapis.com, youtube.com, www.youtube.com, m.youtube.com, music.youtube.com, *.googlevideo.com
