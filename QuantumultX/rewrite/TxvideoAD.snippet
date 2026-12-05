@@ -1,10 +1,12 @@
 #!name = 腾讯视频去广告（Quantumult X）
-#!desc = 仅包含 URL 重写；两个广告主机在 filter_local 拦截。
+#!desc = 开屏广告修复：独立处理 JCE 129513 广告配置；其余域名保留上游规则，两个广告主机在 filter_local 拦截。
+#!update = 2026-12-05
 # Upstream script: ZenmoFeiShi/Qx, TG@ZenMoFiShi. The script is linked, not republished.
+# iacc.qq.com: independent ad-only JCE patch; unknown packets pass through; no network or storage.
 # https://github.com/ZenmoFeiShi/Qx/blob/5df3cafc468419e7b58b0f4a1b75df0786ab1c67/TxvideoAD.snippet
 ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ url script-request-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/5df3cafc468419e7b58b0f4a1b75df0786ab1c67/Txvideoad.js
 ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ url script-response-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/5df3cafc468419e7b58b0f4a1b75df0786ab1c67/Txvideoad.js
-^https?:\/\/iacc\.qq\.com\/(?:\?.*)?$ url script-response-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/5df3cafc468419e7b58b0f4a1b75df0786ab1c67/Txvideoad.js
+^https?:\/\/iacc\.qq\.com\/(?:\?.*)?$ url script-response-body https://raw.githubusercontent.com/zijinan/Loon-rule/07d7b27fc08ab34225cb31fc11bc1de1d371319b/QuantumultX/rewrite/TxvideoJce.js
 ^https?:\/\/config\.ab\.qq\.com\/tab\/GetTabRemoteConfig(?:\?.*)?$ url script-response-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/5df3cafc468419e7b58b0f4a1b75df0786ab1c67/Txvideoad.js
 ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ url script-response-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/5df3cafc468419e7b58b0f4a1b75df0786ab1c67/Txvideoad.js
 hostname = i.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com
