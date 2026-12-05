@@ -1,0 +1,30 @@
+# Converted from the supplied Loon plugin; attributed to 可莉 (luestr).
+# Source: https://github.com/zijinan/star-loon/blob/25842b1cf3bacc036ee4640d3d357e0cc77ea7a5/lpx/ShuQiCenterReader_remove_ads.lpx
+# Optional companion filter. These rules affect every app using the tunnel.
+HOST, render-web.11222.cn, REJECT
+HOST, api-access.pangolin-sdk-toutiao.com, REJECT
+HOST, api-access.pangolin-sdk-toutiao1.com, REJECT
+HOST, log-api.pangolin-sdk-toutiao-b.com, REJECT
+HOST, mobads.baidu.com, REJECT
+HOST, mobads-pre-config.cdn.bcebos.com, REJECT
+HOST, mobads-logs.baidu.com, REJECT
+HOST, mi.gdt.qq.com, REJECT
+HOST, win.gdt.qq.com, REJECT
+HOST, open.e.kuaishou.com, REJECT
+HOST, et.tanx.com, REJECT
+HOST, opehs.tanx.com, REJECT
+HOST, sdk-config.tanx.com, REJECT
+HOST-SUFFIX, ubixioe.com, REJECT
+HOST-SUFFIX, adwangmai.com, REJECT
+HOST-SUFFIX, 66mobi.com, REJECT
+HOST, sdk.1rtb.net, REJECT
+HOST, ssp.iytcdn.com, REJECT
+HOST, hc-ssp.sm.cn, REJECT
+HOST, dsp-x.jd.com, REJECT
+HOST, janapi.jd.com, REJECT
+HOST-SUFFIX, dmrtb.com, REJECT
+HOST, mpcfg.fancydsp.com, REJECT
+HOST-SUFFIX, fancyapi.com, REJECT
+HOST, api.yunxish.com, REJECT
+HOST, cpc-service-square.yunxish.com, REJECT
+HOST, cpc-service-square.iggrowth.cn, REJECT
