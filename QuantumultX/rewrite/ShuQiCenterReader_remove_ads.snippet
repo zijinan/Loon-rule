@@ -1,0 +1,10 @@
+#!name = 书旗小说去广告（Loon 同款 QX 重写）
+# Converted from the supplied Loon plugin; attributed to 可莉 (luestr).
+# Source: https://github.com/zijinan/star-loon/blob/25842b1cf3bacc036ee4640d3d357e0cc77ea7a5/lpx/ShuQiCenterReader_remove_ads.lpx
+^[hH][tT][tT][pP][sS]:\/\/[hH][uU][iI][cC][hH][uU][aA][nN]\.[sS][mM]\.[cC][nN]\/[nN][aA][tT][iI][vV][eE][aA][dD] url reject-dict
+^[hH][tT][tT][pP][sS]:\/\/[oO][cC][eE][aA][nN]\.[sS][hH][uU][qQ][iI][rR][eE][aA][dD][eE][rR]\.[cC][oO][mM]\/[aA][pP][iI]\/[rR][oO][uU][tT][eE]\/[iI][oO][sS][rR][eE][aA][dD][pP][aA][gG][eE]\/[aA][dD][vV]2 url reject-dict
+^[hH][tT][tT][pP][sS]:\/\/[oO][cC][eE][aA][nN]\.[sS][hH][uU][qQ][iI][rR][eE][aA][dD][eE][rR]\.[cC][oO][mM]\/[aA][pP][iI]\/[rR][oO][uU][tT][eE]\/[iI][oO][sS]\/[rR][eE][aA][dD][pP][aA][gG][eE]$ url reject-dict
+^[hH][tT][tT][pP][sS]:\/\/[oO][cC][eE][aA][nN]\.[sS][hH][uU][qQ][iI][rR][eE][aA][dD][eE][rR]\.[cC][oO][mM]\/[aA][pP][iI]\/[rR][eE][nN][dD][eE][rR]\/[lL][oO][aA][dD]\/[rR][eE][sS][oO][uU][rR][cC][eE] url reject
+^[hH][tT][tT][pP][sS]:\/\/[oO][cC][eE][aA][nN]\.[sS][hH][uU][qQ][iI][rR][eE][aA][dD][eE][rR]\.[cC][oO][mM]\/[aA][pP][iI]\/[aA][dD]\/[aA][dD][sS][eE][rR][vV][eE][rR]\/[vV]1\/[aA][pP][iI]\/[gG][eE][tT][aA][dD][iI][nN][fF][oO] url script-response-body https://raw.githubusercontent.com/zijinan/star-loon/25842b1cf3bacc036ee4640d3d357e0cc77ea7a5/scripts/zijinan/ShuQi/ShuQi_splash.js
+^[hH][tT][tT][pP][sS]:\/\/[oO][cC][eE][aA][nN]\.[sS][hH][uU][qQ][iI][rR][eE][aA][dD][eE][rR]\.[cC][oO][mM]\/[sS][qQ][iI][oO][sS]\/[rR][eE][nN][dD][eE][rR]\/[rR][eE][nN][dD][eE][rR]\/[pP][aA][gG][eE]\/[bB][oO][oO][kK][sS][tT][oO][rR][eE]$ url script-response-body https://raw.githubusercontent.com/zijinan/star-loon/25842b1cf3bacc036ee4640d3d357e0cc77ea7a5/scripts/kelee.one/Resource/JavaScript/ShuQiCenterReader/ShuQiCenterReader_remove_ads.js
+hostname = ocean.shuqireader.com, huichuan.sm.cn
