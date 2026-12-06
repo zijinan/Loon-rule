@@ -1,5 +1,5 @@
-#!name = 京东净化增强版 V2 (Quantumult X)
-#!desc = 京东16.1.90增强：开屏、首页楼层及新营销弹窗、寻宝浮层、活动关注提示；兼容POST、明文/Base64 JSON与新API路径。
+#!name = 京东净化增强版 V3 (Quantumult X)
+#!desc = 首页悬浮营销楼层加强净化、右上角推广清理、已确认单单返活动页面兜底拦截；保留核心业务。
 #!author = zijinan
 #!update = 2026-12-06
 # Module names cross-checked against fmz200/wool_scripts (奶思) and zbsdsb/loon-adblock-plugins.
@@ -17,9 +17,13 @@
 ^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^&#]+&)*functionId=queryMaterialAdverts(?:&[^#]*)?$ url reject-dict
 ^https?:\/\/(?:bdsp-x|dsp-x)\.jd\.com\/adx(?:\/|\?|$) url reject
 
-# POST functionId and recognizable layout payloads; unknown responses unchanged.
-^https?:\/\/api\.m\.jd\.com\/client\.action(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/zijinan/Loon-rule/7ecdf0f04d3fae08df1e7b80d86f03d1062174fe/QuantumultX/rewrite/JD-Clean.js
-# New marketing API path; only explicitly identified function IDs.
-^https?:\/\/api\.m\.jd\.com\/api\?(?:[^&#]+&)*functionId=(?:weGameIcon|isUserFollow|delivery_component|queryPagePopWindow|babelGetGuideTips)(?:&[^#]*)?$ url script-response-body https://raw.githubusercontent.com/zijinan/Loon-rule/7ecdf0f04d3fae08df1e7b80d86f03d1062174fe/QuantumultX/rewrite/JD-Clean.js
+# Source for recognized home floors and promotionTabs: https://github.com/zirawell/R-Store/blob/main/Res/Scripts/AntiAd/jd.js
+# Known single-return promotional landing page in prior HAR, fallback only.
+^https?:\/\/pro\.m\.jd\.com\/mall\/active\/4YiRqCY2XNy1LMtiYSZHd9Wbj2Fc\/index\.html(?:\?[^#]*)?$ url reject
 
-hostname = api.m.jd.com, m.360buyimg.com, m7.360buyimg.com, m15.360buyimg.com, img10.360buyimg.com, img11.360buyimg.com, img13.360buyimg.com, bdsp-x.jd.com, dsp-x.jd.com
+# POST functionId and recognizable layout payloads; unknown responses unchanged.
+^https?:\/\/api\.m\.jd\.com\/client\.action(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/zijinan/Loon-rule/c9fa30b1289b39c412b08865c56f441a157f16dd/QuantumultX/rewrite/JD-Clean.js
+# New marketing API path; only explicitly identified function IDs.
+^https?:\/\/api\.m\.jd\.com\/api\?(?:[^&#]+&)*functionId=(?:weGameIcon|isUserFollow|delivery_component|queryPagePopWindow|babelGetGuideTips|welcomeHome)(?:&[^#]*)?$ url script-response-body https://raw.githubusercontent.com/zijinan/Loon-rule/c9fa30b1289b39c412b08865c56f441a157f16dd/QuantumultX/rewrite/JD-Clean.js
+
+hostname = api.m.jd.com, m.360buyimg.com, m7.360buyimg.com, m15.360buyimg.com, img10.360buyimg.com, img11.360buyimg.com, img13.360buyimg.com, bdsp-x.jd.com, dsp-x.jd.com, pro.m.jd.com
