@@ -1,5 +1,5 @@
-#!name = 京东净化增强版 (Quantumult X)
-#!desc = 针对京东16.1.90：开屏、首页营销楼层、悬浮栏、推荐、会员推广与多余频道；兼容POST及明文/Base64 JSON；保留正常业务。
+#!name = 京东净化增强版 V2 (Quantumult X)
+#!desc = 京东16.1.90增强：开屏、首页楼层及新营销弹窗、寻宝浮层、活动关注提示；兼容POST、明文/Base64 JSON与新API路径。
 #!author = zijinan
 #!update = 2026-12-06
 # Module names cross-checked against fmz200/wool_scripts (奶思) and zbsdsb/loon-adblock-plugins.
@@ -18,6 +18,8 @@
 ^https?:\/\/(?:bdsp-x|dsp-x)\.jd\.com\/adx(?:\/|\?|$) url reject
 
 # POST functionId and recognizable layout payloads; unknown responses unchanged.
-^https?:\/\/api\.m\.jd\.com\/client\.action(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/zijinan/Loon-rule/f5bc0b09a43e30e78e25d45c58f11bc1a7052fb3/QuantumultX/rewrite/JD-Clean.js
+^https?:\/\/api\.m\.jd\.com\/client\.action(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/zijinan/Loon-rule/7ecdf0f04d3fae08df1e7b80d86f03d1062174fe/QuantumultX/rewrite/JD-Clean.js
+# New marketing API path; only explicitly identified function IDs.
+^https?:\/\/api\.m\.jd\.com\/api\?(?:[^&#]+&)*functionId=(?:weGameIcon|isUserFollow|delivery_component|queryPagePopWindow|babelGetGuideTips)(?:&[^#]*)?$ url script-response-body https://raw.githubusercontent.com/zijinan/Loon-rule/7ecdf0f04d3fae08df1e7b80d86f03d1062174fe/QuantumultX/rewrite/JD-Clean.js
 
 hostname = api.m.jd.com, m.360buyimg.com, m7.360buyimg.com, m15.360buyimg.com, img10.360buyimg.com, img11.360buyimg.com, img13.360buyimg.com, bdsp-x.jd.com, dsp-x.jd.com
