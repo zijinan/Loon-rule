@@ -1,4 +1,4 @@
-/* JD-Clean v2 | QX | 2026-12-06
+/* JD-Clean v3 | QX | 2026-12-06
  * Independent guarded implementation. Module identifiers cross-checked against
  * fmz200/wool_scripts/Scripts/jingdong/jingdong.js (奶思) and
  * zbsdsb/loon-adblock-plugins/JD_remove_ads_v2.js.
@@ -12,6 +12,9 @@
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
   const record = o => o !== null && typeof o === "object" && !Array.isArray(o);
   const HOME = new Set(["bottomXview","float","photoCeiling","ruleFloat","searchIcon","topRotate","tabBarAtmosphere","recommend"]);
+  // Home floor types from zirawell/R-Store/Res/Scripts/AntiAd/jd.js.
+  // Apply allowlist only to a positively identified full layout with both core floors.
+  const HOME_KEEP = new Set(["topTab","searchC","dynamicIcon","locPermission","login","hybrid","recommend"]);
   const PERSONAL = new Set(["bigSaleFloor","buyOften","newAttentionCard","newBigSaleFloor","newStyleAttentionCard","newsFloor","noticeFloor","recommendfloor"]);
   const ORDER = new Set(["bannerFloor","bpDynamicFloor","plusFloor"]);
   const LOGISTICS = new Set(["banner","jdDeliveryBanner"]);
@@ -93,9 +96,12 @@
     if(fn==="babelGetGuideTips"&&own(p,"activityId")&&own(p,"channelPoint"))zero(p,"isShow");
     const splash=(fn==="start"||fn==="startup"||(!fn&&own(p,"showTimesDaily")))&&Array.isArray(p.images);
     if(splash){empty(p,"images");zero(p,"showTimesDaily");}
-    const home=fn==="welcomeHome"||(!fn&&Array.isArray(p.floorList)&&p.floorList.some(x=>record(x)&&HOME.has(x.type)));
+    const types=Array.isArray(p.floorList)?p.floorList.filter(record).map(x=>x.type):[];
+    const fullHome=types.includes("topTab")&&types.includes("searchC");
+    const home=fn==="welcomeHome"||(!fn&&(fullHome||types.some(x=>HOME.has(x))));
     if(home){
-      filter(p,"floorList",x=>record(x)&&HOME.has(x.type));
+      filter(p,"floorList",x=>record(x)&&(HOME.has(x.type)||(fullHome&&typeof x.type==="string"&&!HOME_KEEP.has(x.type))));
+      del(p,"promotionTabs");
       empty(p,"webViewFloorList");
       // Only inspect named navigation arrays on a positively identified Home response.
       for(const k of ["channelList","tabList","navigationList","iconList","shortcutList"]){
@@ -136,12 +142,12 @@
     if(!/^https?:\/\/api\.m\.jd\.com\/(?:client\.action|api)(?:\?[^#]*)?$/.test(url)){ $done({});return; }
     const fn=readFn(url)||readFn($request.body);
     if(fn&&!KNOWN.has(fn)){ $done({});return; }
-    if(/^https?:\/\/api\.m\.jd\.com\/api(?:\?|$)/.test(url)&&!["weGameIcon","isUserFollow","delivery_component","queryPagePopWindow","babelGetGuideTips"].includes(fn)){ $done({});return; }
+    if(/^https?:\/\/api\.m\.jd\.com\/api(?:\?|$)/.test(url)&&!["weGameIcon","isUserFollow","delivery_component","queryPagePopWindow","babelGetGuideTips","welcomeHome"].includes(fn)){ $done({});return; }
     const parsed=parsePayload($response.body);
     if(!parsed){ $done({});return; }
     const root=parsed.o;
     let changed=clean(root,fn);
-    for(const k of ["data","others"]){
+    for(const k of (fn==="welcomeHome"?["data","others","result"]:["data","others"])){
       if(record(root[k]))changed=clean(root[k],fn)||changed;
       else if(k==="data"&&typeof root[k]==="string"){
         const sub=parsePayload(root[k]);
