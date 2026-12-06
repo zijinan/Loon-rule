@@ -1,4 +1,4 @@
-/* JD-Clean | QX | 2026-12-06
+/* JD-Clean v2 | QX | 2026-12-06
  * Independent guarded implementation. Module identifiers cross-checked against
  * fmz200/wool_scripts/Scripts/jingdong/jingdong.js (奶思) and
  * zbsdsb/loon-adblock-plugins/JD_remove_ads_v2.js.
@@ -16,7 +16,7 @@
   const ORDER = new Set(["bannerFloor","bpDynamicFloor","plusFloor"]);
   const LOGISTICS = new Set(["banner","jdDeliveryBanner"]);
   const AUX = new Set(["秒杀","外卖","新品","特价","买车养车","看病买药","酒店","拍拍二手","领京豆","京东点评","京喜严选","直播","短视频","领红包","现金抽抽乐","京东农场","宠汪汪"]);
-  const KNOWN = new Set(["start","startup","welcomeHome","getTabHomeInfo","myOrderInfo","personinfoBusiness","deliverLayer","orderTrackBusiness","hotWords","hotSearchTerms"]);
+  const KNOWN = new Set(["start","startup","welcomeHome","getTabHomeInfo","myOrderInfo","personinfoBusiness","deliverLayer","orderTrackBusiness","hotWords","hotSearchTerms","delivery_component","queryPagePopWindow","weGameIcon","isUserFollow","babelGetGuideTips"]);
   const readFn = str => {
     if (typeof str !== "string" || str.length > LIMIT) return "";
     const m = /(?:^|[?&])functionId=([^&#]+)/.exec(str);
@@ -69,6 +69,28 @@
       const a=o[k],b=a.filter(x=>!drop(x));
       if(b.length!==a.length&&(!nonempty||b.length)){o[k]=b;changed=true;}
     };
+    // Exact marketing component codes and shapes observed in the JD 16.x HAR.
+    // Never remove unrelated delivery components or change transaction/security APIs.
+    if(fn==="delivery_component"){
+      filter(p,"compInfoList",x=>record(x)&&["jutou_ad_dialog","jutou_umc_dialog"].includes(x.compCode));
+    }
+    if(fn==="queryPagePopWindow"){
+      const m=p.stayWindowModule;
+      if(record(m)&&m.compType===1&&record(m.floor)&&m.floor.template==="customcode"&&m.floor.channel==="h5"&&String(m.floor.bizId)==="31")del(p,"stayWindowModule");
+    }
+    if(fn==="weGameIcon"){
+      const icon=p.iconVo;
+      if(record(icon)&&typeof icon.state==="number"&&typeof icon.channelTag==="string"){
+        const values={state:0,show:false,text:"",newText:"",countdown:0,popupFlag:0,animatedFlag:0,showInfo:null,jumpUrl:null};
+        for(const k of Object.keys(values)){
+          if(own(icon,k)&&icon[k]!==values[k]){icon[k]=values[k];changed=true;}
+        }
+      }
+    }
+    if(fn==="isUserFollow"&&p.themeName==="单单返"&&own(p,"themeText")){
+      for(const k of ["showFirstToast","showTips","showFollow"])zero(p,k);
+    }
+    if(fn==="babelGetGuideTips"&&own(p,"activityId")&&own(p,"channelPoint"))zero(p,"isShow");
     const splash=(fn==="start"||fn==="startup"||(!fn&&own(p,"showTimesDaily")))&&Array.isArray(p.images);
     if(splash){empty(p,"images");zero(p,"showTimesDaily");}
     const home=fn==="welcomeHome"||(!fn&&Array.isArray(p.floorList)&&p.floorList.some(x=>record(x)&&HOME.has(x.type)));
@@ -111,9 +133,10 @@
   }
   try {
     const url=String($request.url||"");
-    if(!/^https?:\/\/api\.m\.jd\.com\/client\.action(?:\?[^#]*)?$/.test(url)){ $done({});return; }
+    if(!/^https?:\/\/api\.m\.jd\.com\/(?:client\.action|api)(?:\?[^#]*)?$/.test(url)){ $done({});return; }
     const fn=readFn(url)||readFn($request.body);
     if(fn&&!KNOWN.has(fn)){ $done({});return; }
+    if(/^https?:\/\/api\.m\.jd\.com\/api(?:\?|$)/.test(url)&&!["weGameIcon","isUserFollow","delivery_component","queryPagePopWindow","babelGetGuideTips"].includes(fn)){ $done({});return; }
     const parsed=parsePayload($response.body);
     if(!parsed){ $done({});return; }
     const root=parsed.o;
